@@ -21,7 +21,7 @@ class ActivityLog:
         entries = list(self._entries)
         if after_id:
             try: at = float(after_id.split(".")[0]); entries = [e for e in entries if float(e["id"].split(".")[0]) > at]
-            except: pass
+            except (ValueError, KeyError, IndexError): pass
         if level:
             lo = {"DEBUG":0,"INFO":1,"WARNING":2,"ERROR":3}; ml = lo.get(level.upper(),1)
             entries = [e for e in entries if lo.get(e["level"],1) >= ml]
@@ -48,7 +48,19 @@ al = ActivityLog()
 async def lifespan(app: FastAPI):
     app.state.activity_log = al; al.info("server","Server started"); yield
 app = FastAPI(title="Windows Operations MCP",lifespan=lifespan)
-app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:10749",
+        "http://localhost:10749",
+        "tauri://localhost",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.get("/health")
 @app.get("/api/health")
 async def health(): return {"status":"ok","server":"Windows Operations MCP","version":"0.1.0"}
