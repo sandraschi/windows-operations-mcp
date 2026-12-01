@@ -1,31 +1,38 @@
-# MCPB Pack Exclusion List
-tests/
-.git/
-__pycache__/
-*.pyc
+# Logic/Dev Bloat
 .venv/
+node_modules/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+tests/
+
+# Discovery & Fleet Metadata
+glama.json
+llms.txt
+llms-full.txt
+.git/
+.github/
+.vscode/
+
+# Build Artifacts
 dist/
 build/
-target/
-target_wasm/
-coverage_html/
 *.mcpb
-.pytest_cache/
-.coverage
-coverage.xml
-Cargo.lock
-.cursor/
-.github/
-.snapshots/
-docs-private/
-extension.wasm
-*.ps1
-*.py
-!package_mcpb.py
-!build_mcpb.py
-*.json
-!manifest.json
-!mcpb.json
-!glama.json
-!claude_desktop_mcp.config.json
-!cursor_mcp_config_example.json
+
+# Editor / tooling backups (MCPB_PACKAGING_STANDARDS.md section 2.4)
+*.bak
+*.bak.*
+*.bak-*
+*.orig
+*.rej
+
+# Pack build tooling itself -- not runtime code
+mcpb/pack.ps1
+mcpb/verify_pack.py
+pack.ps1
+verify_pack.py
+
+# Non-MCP components detected in this repo
+web_sota/
+native/
+scripts/
