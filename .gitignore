@@ -138,3 +138,7 @@ reports/
 *.bak.*
 !docs/assess-reports/
 
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
