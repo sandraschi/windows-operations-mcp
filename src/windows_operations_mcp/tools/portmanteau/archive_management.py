@@ -44,7 +44,8 @@ def _extract_blocking(path: str, target_dir: str) -> None:
             z.extractall(target_dir)
     elif tarfile.is_tarfile(path):
         with tarfile.open(path, "r:*") as t:
-            t.extractall(target_dir)
+            # PEP 706 "data" filter: refuse members and links that leave target_dir.
+            t.extractall(target_dir, filter="data")
     else:
         raise ValueError("Not a supported ZIP or TAR archive.")
 

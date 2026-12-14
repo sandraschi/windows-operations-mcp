@@ -2,7 +2,7 @@ set windows-shell := ["powershell.exe", "-NoProfile", "-Command"]
 import 'scripts/just/fleet.just'
 
 # Sync with pyproject / release tags when cutting a release
-__version__ := "15.3.0"
+__version__ := "15.3.1"
 __name__ := "windows-operations-mcp"
 
 # NOTE (fleet justfile rule): `just` on Windows runs each recipe LINE as a

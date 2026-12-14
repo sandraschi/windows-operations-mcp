@@ -610,8 +610,9 @@ def _extract_tar(archive_path: str, extract_dir: str, members: list[str] | None)
 
             for member in members_to_extract:
                 try:
-                    tar.extract(member, extract_dir)
-                    extracted_files.append(os.path.join(extract_dir, member.name))
+                    # PEP 706 "data" filter: refuse members and links that leave extract_dir.
+                    tar.extract(member, extract_dir, filter="data")
+                    extracted_files.append(os.path.join(extract_dir, member.name.lstrip("/")))
                 except Exception as e:
                     return fail_response(
                         message=f"Failed to extract {member.name}: {e!s}", extracted_files=extracted_files
