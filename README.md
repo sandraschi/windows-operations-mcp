@@ -1,5 +1,13 @@
 # Windows Operations MCP
 
+> **Deprecated - merged into [WinCraft](https://github.com/sandraschi/wincraft).**
+> WinCraft is the Pure-Rust successor: the shell tools (`win_shell_powershell`, `win_shell_cmd`),
+> file attributes and dates (`win_fs_get/set_attributes`, `win_fs_get/set_dates`), plus services,
+> startup, scheduled tasks, registry, event logs, processes, ports and the RAM Weeder now live in
+> one native binary (45 MCP tools, CLI and egui workstation). This Python repository is frozen and
+> read-only; its content stays for history and reference. Migration map: `docs/PARITY.md` in the
+> WinCraft repo.
+
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://python.org)
 [![FastMCP](https://img.shields.io/badge/FastMCP-3.2%2B-6366f1?logo=python&logoColor=white)](https://github.com/jlowin/fastmcp)
 [![Ruff](https://img.shields.io/badge/Ruff-passing-22c55e?logo=ruff)](https://github.com/astral-sh/ruff)
