@@ -16,7 +16,7 @@ import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from windows_operations_mcp.utils import fail_response
 
@@ -503,7 +503,7 @@ def register_edit_tools(mcp):
                     file=file_path,
                 )
 
-            editor_func = namespace["edit"]
+            editor_func = cast("Callable[[str], str]", namespace["edit"])
 
             # Edit the file
             result = edit_file(

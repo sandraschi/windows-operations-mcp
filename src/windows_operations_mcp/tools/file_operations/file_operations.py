@@ -5,6 +5,7 @@ This module provides basic file operations like create, delete, move, and copy.
 """
 
 import shutil
+from pathlib import Path
 from typing import Any
 
 from ...decorators import tool
@@ -28,7 +29,7 @@ from .base import FileOperationError, handle_operation, log_operation, normalize
 )
 @log_operation("write_file")
 @handle_operation("write_file", must_exist=False)
-def write_file(path: str, content: str = "", overwrite: bool = False, encoding: str = "utf-8") -> dict[str, Any]:
+def write_file(path: str | Path, content: str = "", overwrite: bool = False, encoding: str = "utf-8") -> dict[str, Any]:
     """
     Create or overwrite a file with specified content.
 
@@ -77,7 +78,7 @@ def write_file(path: str, content: str = "", overwrite: bool = False, encoding: 
 )
 @log_operation("read_file")
 @handle_operation("read_file", must_exist=True)
-def read_file(path: str, encoding: str = "utf-8", max_size: int | None = None) -> dict[str, Any]:
+def read_file(path: str | Path, encoding: str = "utf-8", max_size: int | None = None) -> dict[str, Any]:
     """
     Read the contents of a file.
 
@@ -112,7 +113,7 @@ def read_file(path: str, encoding: str = "utf-8", max_size: int | None = None) -
 
 @log_operation("delete_file")
 @handle_operation("delete_file", must_exist=True)
-def delete_file(path: str) -> dict[str, Any]:
+def delete_file(path: str | Path) -> dict[str, Any]:
     """
     Delete a file or directory.
 

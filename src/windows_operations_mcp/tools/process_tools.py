@@ -9,14 +9,11 @@ import platform
 import time
 from typing import Any
 
-# Check if psutil is available
-try:
-    import psutil
-    from psutil import AccessDenied, NoSuchProcess, ZombieProcess
+# psutil is a required dependency (pyproject); HAS_PSUTIL is kept for callers.
+import psutil
+from psutil import AccessDenied, NoSuchProcess, ZombieProcess
 
-    HAS_PSUTIL = True
-except ImportError:
-    HAS_PSUTIL = False
+HAS_PSUTIL = True
 
 from ..decorators import tool
 from ..logging_config import get_logger
@@ -216,8 +213,12 @@ def get_process_info(pid: int) -> dict[str, Any]:
                             "vms_mb": round(mem_info.vms / 1024 / 1024, 2),
                             "percent": round(proc.memory_percent(), 2),
                             "uss_mb": round(mem_info.uss / 1024 / 1024, 2) if hasattr(mem_info, "uss") else None,
-                            "pss_mb": round(mem_info.pss / 1024 / 1024, 2) if hasattr(mem_info, "pss") else None,
-                            "swap_mb": round(mem_info.swap / 1024 / 1024, 2) if hasattr(mem_info, "swap") else None,
+                            "pss_mb": round(getattr(mem_info, "pss") / 1024 / 1024, 2)  # noqa: B009
+                            if hasattr(mem_info, "pss")
+                            else None,
+                            "swap_mb": round(getattr(mem_info, "swap") / 1024 / 1024, 2)  # noqa: B009
+                            if hasattr(mem_info, "swap")
+                            else None,
                         },
                         "cpu": {
                             "percent": proc.cpu_percent(interval=0.1),

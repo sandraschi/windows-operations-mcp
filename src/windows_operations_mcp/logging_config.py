@@ -44,8 +44,8 @@ class RequestIdFilter(logging.Filter):
             if hasattr(_thread_local, "request_id"):
                 record.request_id = _thread_local.request_id
             # Try to get from context
-            elif hasattr(record, "context") and "request_id" in record.context:
-                record.request_id = record.context["request_id"]
+            elif "request_id" in (context := getattr(record, "context", None) or {}):
+                record.request_id = context["request_id"]
             else:
                 record.request_id = str(uuid.uuid4())
         return True
@@ -133,15 +133,7 @@ def add_service_context(logger: logging.Logger, method_name: str, event_dict: Ev
     }
 
     # Add thread information
-    try:
-        thread_id = threading.get_ident()
-    except AttributeError:
-        # Fallback for older Python versions
-        try:
-            thread_id = logging.get_ident()
-        except AttributeError:
-            # Last resort fallback
-            thread_id = threading.current_thread().ident
+    thread_id = threading.get_ident()
 
     event_dict["thread"] = thread_id
 

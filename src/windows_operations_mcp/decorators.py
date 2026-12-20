@@ -224,7 +224,7 @@ def tool(
                 }
 
         # Add metadata to the function for introspection
-        wrapper._tool_metadata = {
+        wrapper._tool_metadata = {  # pyright: ignore[reportAttributeAccessIssue]  # plain function attribute
             "name": tool_name,
             "description": tool_description,
             "parameters": parameters or {},

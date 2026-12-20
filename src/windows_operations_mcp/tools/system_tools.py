@@ -6,6 +6,7 @@ with structured logging, input validation, and security checks.
 """
 
 import datetime
+import os
 import platform
 import socket
 import sys
@@ -35,6 +36,12 @@ def _get_cached_data(cache_key: str) -> tuple[bool, dict | None]:
     if cache["data"] is not None and (time.time() - cache["timestamp"]) < cache["ttl"]:
         return True, cache["data"]
     return False, None
+
+
+def _posix_only(name: str, *args: Any, default: Any = None) -> Any:
+    """Call os.<name>(*args) where it exists (POSIX); return default on Windows."""
+    func = getattr(os, name, None)
+    return func(*args) if func is not None else default
 
 
 def _update_cache(cache_key: str, data: dict) -> None:
@@ -125,25 +132,23 @@ def get_system_info(detailed: bool = False) -> dict[str, Any]:
                 else "[redacted: set detailed=True to view]",
             },
             "environment": {
-                "path_separator": platform.os.sep,
-                "line_separator": repr(platform.os.linesep),
-                "path_sep": platform.os.pathsep,
-                "current_working_directory": platform.os.getcwd(),
-                "process_id": platform.os.getpid(),
-                "effective_user_id": platform.os.geteuid() if hasattr(platform.os, "geteuid") else None,
-                "effective_group_id": platform.os.getegid() if hasattr(platform.os, "getegid") else None,
-                "real_user_id": platform.os.getuid() if hasattr(platform.os, "getuid") else None,
-                "real_group_id": platform.os.getgid() if hasattr(platform.os, "getgid") else None,
-                "environment_variables": dict(platform.os.environ)
+                "path_separator": os.sep,
+                "line_separator": repr(os.linesep),
+                "path_sep": os.pathsep,
+                "current_working_directory": os.getcwd(),
+                "process_id": os.getpid(),
+                "effective_user_id": _posix_only("geteuid"),
+                "effective_group_id": _posix_only("getegid"),
+                "real_user_id": _posix_only("getuid"),
+                "real_group_id": _posix_only("getgid"),
+                "environment_variables": dict(os.environ)
                 if detailed
                 else {"note": "Set detailed=True to view environment variables"},
             },
             "system_metrics": {
-                "cpu_count": platform.os.cpu_count(),
-                "load_average": platform.os.getloadavg() if hasattr(platform.os, "getloadavg") else "N/A",
-                "process_affinity": platform.os.sched_getaffinity(0)
-                if hasattr(platform.os, "sched_getaffinity")
-                else "N/A",
+                "cpu_count": os.cpu_count(),
+                "load_average": _posix_only("getloadavg", default="N/A"),
+                "process_affinity": _posix_only("sched_getaffinity", 0, default="N/A"),
             },
             "filesystem_encoding": {
                 "filesystem": sys.getfilesystemencoding(),
@@ -316,7 +321,7 @@ def health_check(
     # Check cache first (use cache only for non-detailed checks)
     if not detailed:
         cache_valid, cached_data = _get_cached_data("health_check")
-        if cache_valid:
+        if cache_valid and cached_data is not None:
             logger.info("health_check_cache_hit")
             return {"success": True, "from_cache": True, **cached_data}
 

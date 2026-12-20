@@ -154,7 +154,7 @@ def set_file_attributes(file_path: str | Path, attributes: dict[str, bool]) -> d
                 file_path = new_path
 
     # Return the updated attributes
-    updated_attrs = get_file_attributes(file_path)
+    updated_attrs: dict[str, Any] = dict(get_file_attributes(file_path))
     updated_attrs["path"] = str(file_path)
 
     return updated_attrs

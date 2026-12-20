@@ -216,7 +216,11 @@ def test_port(host: str, port: int, timeout_seconds: int = DEFAULT_TIMEOUT, prot
         if not resolve_success:
             logger.error(f"Host resolution failed: {resolve_error}")
             return fail_response(
-                resolve_error, host=host, port=port, protocol=protocol, execution_time=time.time() - start_time
+                resolve_error or f"Could not resolve {host}",
+                host=host,
+                port=port,
+                protocol=protocol,
+                execution_time=time.time() - start_time,
             )
 
         # Test the port

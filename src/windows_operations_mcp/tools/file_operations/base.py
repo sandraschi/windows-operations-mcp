@@ -120,7 +120,7 @@ def validate_file_path(file_path: str, must_exist: bool = False, check_type: boo
         return False, f"Invalid path: {e!s}"
 
 
-def normalize_path(file_path: str) -> Path:
+def normalize_path(file_path: str | Path) -> Path:
     """
     Normalize a file path to an absolute Path object.
 
@@ -133,7 +133,7 @@ def normalize_path(file_path: str) -> Path:
     Raises:
         FileOperationError: If path is invalid
     """
-    is_valid, error = validate_file_path(file_path)
+    is_valid, error = validate_file_path(str(file_path))
     if not is_valid:
         raise FileOperationError(error)
 
