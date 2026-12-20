@@ -22,13 +22,6 @@ from windows_operations_mcp.utils import fail_response
 
 logger = get_logger(__name__)
 
-try:
-    from prefab_ui import BarChart, Card, Table
-
-    HAS_PREFAB = True
-except ImportError:
-    HAS_PREFAB = False
-
 
 def register_process_management(parent_mcp: FastMCP) -> None:
     """Mount atomic process management tools under namespace 'winops_process'."""
@@ -100,16 +93,6 @@ def register_process_management(parent_mcp: FastMCP) -> None:
             "has_more": len(procs) == limit,
         }
 
-        if HAS_PREFAB and procs:
-            from fastmcp.utilities.types import ToolResult
-
-            component = Table(
-                title=f"Windows Processes ({len(procs)})",
-                columns=["PID", "Name", "User", "CPU%", "Mem%"],
-                rows=[[p["pid"], p["name"], p["user"], p["cpu"], p["mem"]] for p in procs],
-            )
-            return ToolResult(content=str(data), structured_content=component)
-
         return data
 
     @ns.tool(
@@ -150,21 +133,6 @@ def register_process_management(parent_mcp: FastMCP) -> None:
                 "num_threads": p.num_threads(),
             }
 
-            if HAS_PREFAB:
-                from fastmcp.utilities.types import ToolResult
-
-                component = Card(
-                    title=f"Process: {data['name']} ({pid})",
-                    content=[
-                        f"**Status**: {data['status']}",
-                        f"**Started**: {data['started']}",
-                        f"**CPU**: {data['cpu_percent']}%",
-                        f"**Threads**: {data['num_threads']}",
-                        f"**Command**: `{' '.join(data['cmdline'])}`",
-                    ],
-                )
-                return ToolResult(content=str(data), structured_content=component)
-
             return data
         except psutil.NoSuchProcess:
             return fail_response(
@@ -191,17 +159,6 @@ def register_process_management(parent_mcp: FastMCP) -> None:
         cpu = await asyncio.to_thread(psutil.cpu_percent, 0.1)
         mem = psutil.virtual_memory()
         data: dict[str, Any] = {"success": True, "cpu_percent": cpu, "virtual_memory": mem._asdict()}
-
-        if HAS_PREFAB:
-            from fastmcp.utilities.types import ToolResult
-
-            component = BarChart(
-                title="System Resource Utilisation",
-                data=[{"label": "CPU Usage", "value": cpu}, {"label": "Memory Usage", "value": mem.percent}],
-                max_value=100,
-                unit="%",
-            )
-            return ToolResult(content=str(data), structured_content=component)
 
         return data
 

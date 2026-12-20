@@ -30,6 +30,7 @@ async def _docker(
     args: list[str], cwd: str | None = None, timeout: int = 60, stdin_data: str | None = None
 ) -> dict[str, Any]:
     """Run a docker command via subprocess with reliable output capture."""
+    proc = None
     try:
         proc = await asyncio.create_subprocess_exec(
             "docker",

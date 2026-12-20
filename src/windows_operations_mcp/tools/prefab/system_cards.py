@@ -25,8 +25,8 @@ async def system_health_card(ctx: Context | None = None) -> Any:
     """
     import psutil
 
-    if ctx:
-        ctx.info("Collecting system health for Prefab card...")
+    if ctx is not None and ctx.request_context is not None:
+        await ctx.info("Collecting system health for Prefab card...")
 
     cpu_per_core = psutil.cpu_percent(interval=1, percpu=True)
     cpu_avg = sum(cpu_per_core) / len(cpu_per_core) if cpu_per_core else 0.0
@@ -44,7 +44,7 @@ async def system_health_card(ctx: Context | None = None) -> Any:
         f"Disk R:{disk_read_gb:.1f}GB W:{disk_write_gb:.1f}GB"
     )
 
-    with Card(css_class="max-w-lg") as view:
+    with Card(css_class="max-w-lg") as view:  # pyright: ignore[reportCallIssue]  # css_class is a real field; prefab types __init__ as **kwargs
         with CardHeader():
             CardTitle("Goliath - System Health")
         with CardContent():
@@ -70,8 +70,8 @@ async def process_list_card(
     """
     import psutil
 
-    if ctx:
-        ctx.info(f"Building process list card (filter={name_filter}, max={max_processes})")
+    if ctx is not None and ctx.request_context is not None:
+        await ctx.info(f"Building process list card (filter={name_filter}, max={max_processes})")
 
     procs = []
     for p in psutil.process_iter(["pid", "name", "cpu_percent", "memory_percent", "username"]):
@@ -87,7 +87,7 @@ async def process_list_card(
 
     summary = f"{len(procs)} processes" + (f" matching '{name_filter}'" if name_filter else "")
 
-    with Card(css_class="max-w-xl") as view:
+    with Card(css_class="max-w-xl") as view:  # pyright: ignore[reportCallIssue]  # css_class is a real field; prefab types __init__ as **kwargs
         with CardHeader():
             CardTitle(f"Processes - {summary}")
         with CardContent():

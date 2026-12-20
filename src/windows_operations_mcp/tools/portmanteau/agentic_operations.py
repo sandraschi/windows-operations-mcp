@@ -107,7 +107,7 @@ def register_agentic_operations(parent_mcp: FastMCP) -> None:
             try:
                 sampling_res = await asyncio.wait_for(
                     ctx.sample(
-                        prompt=(
+                        messages=(
                             f"Target subsystem: {target}\n"
                             f"Inventory:\n{json.dumps(findings, indent=2, default=str)}\n\n"
                             "List specific hardening actions with priority (HIGH/MED/LOW)."
@@ -121,9 +121,7 @@ def register_agentic_operations(parent_mcp: FastMCP) -> None:
                     ),
                     timeout=_SAMPLE_TIMEOUT,
                 )
-                recommendations = (
-                    sampling_res.content[0].text if sampling_res and sampling_res.content else "No recommendations."
-                )
+                recommendations = sampling_res.text if sampling_res and sampling_res.text else "No recommendations."
             except Exception as e:
                 recommendations = f"Sampling unavailable: {e}"
 
@@ -221,7 +219,7 @@ def register_agentic_operations(parent_mcp: FastMCP) -> None:
         try:
             sampling_res = await asyncio.wait_for(
                 ctx.sample(
-                    prompt=(
+                    messages=(
                         f"Failure: {operation_failure}\n\n"
                         f"Diagnostics:\n{json.dumps(findings, indent=2, default=str)}\n\n"
                         "Provide: (1) Most probable root cause, (2) Verification steps, (3) Fix commands."
@@ -235,7 +233,7 @@ def register_agentic_operations(parent_mcp: FastMCP) -> None:
                 ),
                 timeout=_SAMPLE_TIMEOUT,
             )
-            advice = sampling_res.content[0].text if sampling_res and sampling_res.content else "Sampling unavailable."
+            advice = sampling_res.text if sampling_res and sampling_res.text else "Sampling unavailable."
         except Exception as e:
             advice = f"Sampling failed: {e}"
 

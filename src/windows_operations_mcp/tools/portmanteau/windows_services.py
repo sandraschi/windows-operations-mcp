@@ -22,13 +22,6 @@ from windows_operations_mcp.utils import fail_response
 
 logger = get_logger(__name__)
 
-try:
-    from prefab_ui import Table
-
-    HAS_PREFAB = True
-except ImportError:
-    HAS_PREFAB = False
-
 
 def _get_status_str(code: int) -> str:
     try:
@@ -107,16 +100,6 @@ def register_windows_services(parent_mcp: FastMCP) -> None:
         try:
             data = await asyncio.to_thread(_list_services_blocking, filter_status, include_system)
             result: dict[str, Any] = {"success": True, **data}
-
-            if HAS_PREFAB and data["services"]:
-                from fastmcp.utilities.types import ToolResult
-
-                component = Table(
-                    title=f"Windows Services ({data['count']})",
-                    columns=["Name", "Display Name", "Status"],
-                    rows=[[s["name"], s["display_name"], s["status"]] for s in data["services"]],
-                )
-                return ToolResult(content=str(result), structured_content=component)
 
             return result
         except ImportError:

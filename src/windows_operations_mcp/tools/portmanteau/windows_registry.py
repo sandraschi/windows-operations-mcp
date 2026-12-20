@@ -148,7 +148,8 @@ def _vtype_name(vtype: int) -> str:
 
 def _read_value_blocking(hkey, path: str, name: str | None):
     with winreg.OpenKey(hkey, path, 0, winreg.KEY_READ) as key:
-        return winreg.QueryValueEx(key, name)
+        # "" and None both address the key's default value.
+        return winreg.QueryValueEx(key, name or "")
 
 
 def _write_value_blocking(hkey, path: str, name: str, data: Any, vtype: int) -> None:

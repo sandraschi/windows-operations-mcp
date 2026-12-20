@@ -7,7 +7,7 @@ Atomic tools mounted under namespace "winops_cmd":
 """
 
 import asyncio
-from typing import Annotated, Any
+from typing import Annotated, Any, TypeGuard
 
 from fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
@@ -21,7 +21,7 @@ logger = get_logger(__name__)
 _TIMEOUT_WARN_S = 10.0  # cap on ctx.sample() calls
 
 
-def _ctx_interactive(ctx: Context | None) -> bool:
+def _ctx_interactive(ctx: Context | None) -> TypeGuard[Context]:
     """True when ctx can actually reach a client session.
 
     In-memory `call_tool` (tests, sessionless agents) injects a Context
@@ -121,8 +121,8 @@ def register_command_execution(parent_mcp: FastMCP) -> None:
                     ),
                     timeout=_TIMEOUT_WARN_S,
                 )
-                if advice and advice.content:
-                    response["sampling_advice"] = advice.content[0].text
+                if advice and advice.text:
+                    response["sampling_advice"] = advice.text
             except Exception as sampling_error:
                 logger.debug(f"sampling advice unavailable, continuing without it: {sampling_error}")
 
@@ -217,8 +217,8 @@ def register_command_execution(parent_mcp: FastMCP) -> None:
                     ),
                     timeout=_TIMEOUT_WARN_S,
                 )
-                if advice and advice.content:
-                    response["sampling_advice"] = advice.content[0].text
+                if advice and advice.text:
+                    response["sampling_advice"] = advice.text
             except Exception as sampling_error:
                 logger.debug(f"sampling advice unavailable, continuing without it: {sampling_error}")
 

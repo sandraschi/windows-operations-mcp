@@ -236,7 +236,15 @@ def register_windows_event_logs(parent_mcp: FastMCP) -> None:
         try:
             import win32evtlog
 
-            await asyncio.to_thread(win32evtlog.ClearEventLog, None, log_name)
+            def _clear() -> None:
+                # ClearEventLog(handle, backup_file): needs an open handle; None = no backup.
+                handle = win32evtlog.OpenEventLog(None, log_name)
+                try:
+                    win32evtlog.ClearEventLog(handle, None)  # pyright: ignore[reportArgumentType]  # Win32 lpBackupFileName may be NULL
+                finally:
+                    win32evtlog.CloseEventLog(handle)
+
+            await asyncio.to_thread(_clear)
             return {"success": True, "cleared_log": log_name}
         except ImportError:
             return fail_response("pywin32 not installed.")

@@ -124,8 +124,8 @@ def register_system_management(parent_mcp: FastMCP) -> None:
                     ),
                     timeout=_SAMPLE_TIMEOUT,
                 )
-                if advice and advice.content:
-                    data["sampling_advice"] = advice.content[0].text
+                if advice and advice.text:
+                    data["sampling_advice"] = advice.text
             except Exception as sampling_error:
                 logger.debug(f"sampling advice unavailable, continuing without it: {sampling_error}")
 

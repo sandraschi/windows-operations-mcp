@@ -182,7 +182,7 @@ def _run_with_file_capture(
                 creationflags=subprocess.CREATE_NO_WINDOW,
             )
 
-            if stdin_data is not None:
+            if stdin_data is not None and process.stdin is not None:
                 try:
                     process.stdin.write(stdin_data.encode("utf-8", errors="replace"))
                     process.stdin.close()
