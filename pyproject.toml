@@ -103,6 +103,8 @@ ignore = [
 ]
 
 [tool.ruff.format]
+# Vendored fleet templates stay byte-identical to mcp-central-docs/templates.
+exclude = ["scripts/cua-smoke.py", "scripts/cua-webapp-test.py"]
 quote-style = "double"
 indent-style = "space"
 
@@ -125,3 +127,11 @@ packages = ["src/windows_operations_mcp"]
 "fix_*.py" = ["T20"]
 "simple_test.py" = ["T20"]
 "test_*.py" = ["T20"]
+# CLI scripts and examples: printing is their output.
+"examples/*" = ["T20"]
+"mcpb/*" = ["T20"]
+"package_mcpb.py" = ["T20"]
+"remove_description_params.py" = ["T20"]
+# Vendored fleet CUA templates: kept byte-identical to mcp-central-docs/templates.
+"scripts/cua-smoke.py" = ["S110", "W291"]
+"scripts/cua-webapp-test.py" = ["RUF100"]

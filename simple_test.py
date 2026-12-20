@@ -11,7 +11,7 @@ project_root = Path(__file__).parent.absolute()
 sys.path.insert(0, str(project_root))
 
 # Import FastMCP
-from fastmcp import FastMCP  # noqa: E402
+from fastmcp import FastMCP
 
 
 async def main():

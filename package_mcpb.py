@@ -97,8 +97,8 @@ def create_dxt_package(source_dir: str, output_file: str) -> bool:
             try:
                 os.remove(output_file)
                 print("Cleaned up partially created package file.")
-            except:
-                pass
+            except OSError as cleanup_error:
+                print(f"Could not remove partial package file: {cleanup_error}")
         return False
 
 

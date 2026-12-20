@@ -33,12 +33,14 @@ class TestExtendedCommandExecutor(unittest.TestCase):
 
     def test_execute_with_timeout(self):
         """Test command execution with timeout."""
-        # Use a very short timeout for a long-running command
-        result = ExtendedCommandExecutor.execute_cmd("timeout 10", timeout_seconds=2)
+        # ping -n 6 runs ~5 s; a 1 s limit must stop it. (`timeout 10` was used
+        # before, but timeout.exe exits 1 at once on redirected input, and Git's
+        # coreutils timeout shadows it on some PATHs, so it never timed out.)
+        result = ExtendedCommandExecutor.execute_cmd("ping -n 6 127.0.0.1 >nul", timeout_seconds=1)
 
-        # Should timeout and fail
         self.assertFalse(result["success"])
-        self.assertEqual(result["exit_code"], 1)
+        self.assertEqual(result["exit_code"], -1)
+        self.assertIn("timed out", result["error"])
 
     def test_execute_with_custom_encoding(self):
         """Test command execution with custom encoding."""

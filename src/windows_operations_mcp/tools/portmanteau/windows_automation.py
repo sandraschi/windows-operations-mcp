@@ -10,6 +10,7 @@ Atomic tools mounted under namespace "winops_auto":
 """
 
 import asyncio
+import json
 from typing import Annotated, Any, Literal
 
 from fastmcp import Context, FastMCP

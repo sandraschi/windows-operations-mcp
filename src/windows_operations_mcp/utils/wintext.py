@@ -48,7 +48,7 @@ def console_encoding() -> str:
         pref = locale.getpreferredencoding(do_setlocale=False)
         if pref:
             return pref
-    except Exception:  # pragma: no cover - defensive
+    except Exception:  # noqa: S110  # pragma: no cover - defensive; fall back below
         pass
 
     if sys.platform == "win32":
