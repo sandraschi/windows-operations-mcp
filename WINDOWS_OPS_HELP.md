@@ -10,16 +10,10 @@ All tools follow the same pattern: use the `action` parameter to specify which o
 
 ```python
 # Example: PowerShell execution
-result = await command_execution(
-    action="powershell",
-    command="Get-Service | Select-Object -First 5"
-)
+result = await command_execution(action="powershell", command="Get-Service | Select-Object -First 5")
 
 # Example: Process listing
-result = await process_management(
-    action="list",
-    name_filter="python"
-)
+result = await process_management(action="list", name_filter="python")
 ```
 
 ## Available Portmanteau Tools (10 Total)

@@ -162,29 +162,25 @@ tests/integration/test_*.py
 import os
 from pathlib import Path
 
+
 def fix_imports(file_path):
-    with open(file_path, 'r') as f:
+    with open(file_path, "r") as f:
         content = f.read()
-    
+
     # Fix imports
-    content = content.replace(
-        'from src.windows_operations_mcp',
-        'from windows_operations_mcp'
-    )
-    
+    content = content.replace("from src.windows_operations_mcp", "from windows_operations_mcp")
+
     # Remove sys.path manipulation
-    lines = content.split('\n')
-    filtered_lines = [
-        line for line in lines
-        if 'sys.path.insert(0, str(Path(__file__)' not in line
-    ]
-    
-    with open(file_path, 'w') as f:
-        f.write('\n'.join(filtered_lines))
+    lines = content.split("\n")
+    filtered_lines = [line for line in lines if "sys.path.insert(0, str(Path(__file__)" not in line]
+
+    with open(file_path, "w") as f:
+        f.write("\n".join(filtered_lines))
+
 
 # Find all test files
-test_dir = Path('tests')
-for test_file in test_dir.rglob('test_*.py'):
+test_dir = Path("tests")
+for test_file in test_dir.rglob("test_*.py"):
     print(f"Fixing: {test_file}")
     fix_imports(test_file)
 ```

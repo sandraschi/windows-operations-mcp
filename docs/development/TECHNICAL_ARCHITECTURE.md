@@ -144,11 +144,11 @@ About/Info (2)       → Documentation & device support
 **State Model**:
 ```python
 class AppState(BaseModel):
-    config: Any = None                    # ProtectConfig instance
-    access_token: Optional[str] = None    # Current OAuth token
-    refresh_token: Optional[str] = None   # Token renewal capability
+    config: Any = None  # ProtectConfig instance
+    access_token: Optional[str] = None  # Current OAuth token
+    refresh_token: Optional[str] = None  # Token renewal capability
     token_expires_in: Optional[int] = None
-    oauth_state: Optional[str] = None     # CSRF protection
+    oauth_state: Optional[str] = None  # CSRF protection
     http_session: Optional[ClientSession] = None  # aiohttp session
 ```
 
@@ -304,10 +304,7 @@ except ValidationError as e:
 import structlog
 
 logger = structlog.get_logger()
-logger.info("Device status retrieved", 
-           device_id=device_id, 
-           response_time=duration,
-           battery_level=status.battery)
+logger.info("Device status retrieved", device_id=device_id, response_time=duration, battery_level=status.battery)
 ```
 
 ### **Metrics Collection**

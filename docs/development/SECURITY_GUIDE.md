@@ -31,6 +31,7 @@ The Windows Operations MCP follows a security-first approach with these key prin
 1. **Generate Strong API Keys**:
    ```python
    import secrets
+
    api_key = secrets.token_urlsafe(32)  # 256-bit key
    ```
 
@@ -137,14 +138,14 @@ operator@example.com = "operator"
    # Example of command validation
    def validate_command_safety(command: str) -> bool:
        # Block command chaining
-       if any(sep in command for sep in [';', '&', '|', '`', '$']):
+       if any(sep in command for sep in [";", "&", "|", "`", "$"]):
            return False
-           
+
        # Block dangerous commands
-       dangerous_commands = ['rm ', 'del ', 'format ', 'shutdown', 'restart']
+       dangerous_commands = ["rm ", "del ", "format ", "shutdown", "restart"]
        if any(cmd in command.lower() for cmd in dangerous_commands):
            return False
-           
+
        return True
    ```
 
@@ -161,14 +162,11 @@ operator@example.com = "operator"
 import subprocess
 from pathlib import Path
 
+
 def run_sandboxed(command: str, working_dir: str = None) -> dict:
     # Create a restricted environment
-    env = {
-        'PATH': '/usr/sbin:/usr/bin:/sbin:/bin',
-        'HOME': str(Path.home()),
-        'USER': 'restricted_user'
-    }
-    
+    env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "HOME": str(Path.home()), "USER": "restricted_user"}
+
     # Run with restricted permissions
     result = subprocess.run(
         command,
@@ -179,15 +177,11 @@ def run_sandboxed(command: str, working_dir: str = None) -> dict:
         stderr=subprocess.PIPE,
         text=True,
         timeout=300,  # 5 minute timeout
-        user='nobody',  # Run as unprivileged user
-        group='nogroup'
+        user="nobody",  # Run as unprivileged user
+        group="nogroup",
     )
-    
-    return {
-        'exit_code': result.returncode,
-        'stdout': result.stdout,
-        'stderr': result.stderr
-    }
+
+    return {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
 ```
 
 ## File System Security
@@ -197,18 +191,19 @@ def run_sandboxed(command: str, working_dir: str = None) -> dict:
 1. **Path Traversal Protection**:
    ```python
    from pathlib import Path
-   
+
+
    def safe_join(base_path: str, user_path: str) -> Path:
        """Safely join base path with user-provided path"""
        base = Path(base_path).resolve()
        full_path = (base / user_path).resolve()
-       
+
        # Ensure the final path is within the base directory
        try:
            full_path.relative_to(base)
        except ValueError:
            raise ValueError("Invalid path")
-           
+
        return full_path
    ```
 
@@ -224,36 +219,37 @@ import hashlib
 import magic
 from pathlib import Path
 
+
 def save_uploaded_file(uploaded_file, upload_dir: Path) -> Path:
     """Safely save an uploaded file"""
     # Create upload directory if it doesn't exist
     upload_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
-    
+
     # Generate a safe filename
     file_hash = hashlib.sha256(uploaded_file.read()).hexdigest()
     ext = Path(uploaded_file.filename).suffix.lower()
     safe_filename = f"{file_hash}{ext}"
-    
+
     # Save the file
     file_path = upload_dir / safe_filename
     uploaded_file.seek(0)  # Reset file pointer
-    
+
     # Verify file type
     file_content = uploaded_file.read()
     file_type = magic.from_buffer(file_content, mime=True)
-    
+
     # Only allow certain file types
-    allowed_types = ['text/plain', 'application/json', 'image/jpeg', 'image/png']
+    allowed_types = ["text/plain", "application/json", "image/jpeg", "image/png"]
     if file_type not in allowed_types:
         raise ValueError(f"File type {file_type} not allowed")
-    
+
     # Write file with secure permissions
-    with open(file_path, 'wb') as f:
+    with open(file_path, "wb") as f:
         f.write(file_content)
-    
+
     # Set restrictive permissions (owner read/write only)
     file_path.chmod(0o600)
-    
+
     return file_path
 ```
 
@@ -265,14 +261,16 @@ def save_uploaded_file(uploaded_file, upload_dir: Path) -> Path:
    ```python
    from cryptography.fernet import Fernet
    import os
-   
+
    # Generate a key (do this once and store securely)
    key = Fernet.generate_key()
-   
+
+
    def encrypt_data(data: str) -> bytes:
        f = Fernet(key)
        return f.encrypt(data.encode())
-   
+
+
    def decrypt_data(encrypted_data: bytes) -> str:
        f = Fernet(key)
        return f.decrypt(encrypted_data).decode()
@@ -289,10 +287,12 @@ def save_uploaded_file(uploaded_file, upload_dir: Path) -> Path:
 import keyring
 from getpass import getpass
 
+
 def store_credential(service_name: str, username: str, password: str = None):
     if password is None:
         password = getpass(f"Enter password for {username}@{service_name}: ")
     keyring.set_password(service_name, username, password)
+
 
 def get_credential(service_name: str, username: str) -> str:
     return keyring.get_password(service_name, username)
@@ -308,8 +308,9 @@ def get_credential(service_name: str, username: str) -> str:
    from logging.handlers import RotatingFileHandler
    import json
    import sys
-   
-   def setup_logging(log_file: str = 'mcp.log'):
+
+
+   def setup_logging(log_file: str = "mcp.log"):
        # Create formatter
        formatter = logging.Formatter(
            '{"timestamp": "%(asctime)s", '
@@ -319,19 +320,19 @@ def get_credential(service_name: str, username: str) -> str:
            '"line": %(lineno)d, '
            '"message": %(message)s}'
        )
-       
+
        # File handler with rotation
        file_handler = RotatingFileHandler(
            log_file,
-           maxBytes=10*1024*1024,  # 10MB
-           backupCount=5
+           maxBytes=10 * 1024 * 1024,  # 10MB
+           backupCount=5,
        )
        file_handler.setFormatter(formatter)
-       
+
        # Console handler
        console_handler = logging.StreamHandler(sys.stdout)
        console_handler.setFormatter(formatter)
-       
+
        # Configure root logger
        root_logger = logging.getLogger()
        root_logger.setLevel(logging.INFO)
@@ -342,13 +343,14 @@ def get_credential(service_name: str, username: str) -> str:
 2. **Sensitive Data Redaction**:
    ```python
    import re
-   
+
+
    def redact_sensitive_data(message: str) -> str:
        """Redact sensitive information from log messages"""
        # Redact API keys
-       message = re.sub(r'(?i)api[_-]?key[=:][^\s,;\'\"]+', '[REDACTED]', message)
+       message = re.sub(r"(?i)api[_-]?key[=:][^\s,;\'\"]+", "[REDACTED]", message)
        # Redact passwords
-       message = re.sub(r'(?i)password[=:][^\s,;\'\"]+', '[REDACTED]', message)
+       message = re.sub(r"(?i)password[=:][^\s,;\'\"]+", "[REDACTED]", message)
        return message
    ```
 

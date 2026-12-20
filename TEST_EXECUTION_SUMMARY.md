@@ -253,6 +253,7 @@ def my_tool():
     """Tool implementation."""
     pass
 
+
 def register_tools(mcp):
     mcp.tool(my_tool)
 ```
