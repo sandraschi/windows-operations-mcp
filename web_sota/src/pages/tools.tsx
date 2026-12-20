@@ -12,10 +12,10 @@ import {
 	Wrench,
 	Zap,
 } from "lucide-react";
-import { API_BASE } from "@/lib/api";
 import { cn } from "@/common/utils";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { API_BASE } from "@/lib/api";
 
 const toolIcons: Record<string, any> = {
 	process_management: Activity,

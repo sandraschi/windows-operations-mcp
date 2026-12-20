@@ -9,9 +9,9 @@ import {
 	Plus,
 	Zap,
 } from "lucide-react";
-import { API_BASE } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { API_BASE } from "@/lib/api";
 
 export default function Workflows() {
 	const { data: workflows, isLoading } = useQuery({
