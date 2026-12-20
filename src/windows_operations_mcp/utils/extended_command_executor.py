@@ -66,21 +66,20 @@ class ExtendedCommandExecutor(BaseCommandExecutor):
     """Extended command executor with advanced features."""
 
     @classmethod
-    def execute_cmd(cls, command: str, **kwargs) -> dict[str, Any]:
+    def execute_cmd(cls, command: str, **kwargs) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]  # kwargs-forwarding wrapper
         """
         Synchronous wrapper that supports output callbacks and advanced features
         by running the async execution engine.
         """
         # If there is a callback, we MUST use execute_async to get real-time results
-        if kwargs.get("output_callback"):
-            # Convert sync callback to async if needed
-            sync_callback = kwargs.get("output_callback")
+        sync_callback = kwargs.pop("output_callback", None)
+        if sync_callback:
+            # Convert sync callback to async
 
             async def wrapped_callback(data, stream):
                 sync_callback(data, stream)
 
             kwargs["on_output"] = wrapped_callback
-            del kwargs["output_callback"]
 
             result = asyncio.run(cls.execute_async(command, **kwargs))
             return result.to_dict()
@@ -90,7 +89,7 @@ class ExtendedCommandExecutor(BaseCommandExecutor):
         return result if isinstance(result, dict) else result.to_dict()
 
     @classmethod
-    def execute_powershell(cls, command: str, **kwargs) -> dict[str, Any]:
+    def execute_powershell(cls, command: str, **kwargs) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]  # kwargs-forwarding wrapper
         """Synchronous PowerShell wrapper."""
         # Escape double quotes for the command wrapper
         escaped_command = command.replace('"', '\\"')
@@ -124,7 +123,7 @@ class ExtendedCommandExecutor(BaseCommandExecutor):
             if env:
                 process_env.update(env)
             elif kwargs.get("environment"):
-                process_env.update(kwargs.get("environment"))
+                process_env.update(kwargs["environment"])
 
             # Prepare command
             if isinstance(command, str):
@@ -229,6 +228,8 @@ class ExtendedCommandExecutor(BaseCommandExecutor):
     @staticmethod
     def execute_with_retry(command: str | list[str], max_retries: int = 3, **kwargs) -> CommandResult:
         """Execute with automatic retries."""
+        if max_retries < 0:
+            raise ValueError("max_retries must be >= 0")
         last_result = None
         for attempt in range(max_retries + 1):
             last_result = asyncio.run(ExtendedCommandExecutor.execute_async(command, **kwargs))
@@ -236,6 +237,7 @@ class ExtendedCommandExecutor(BaseCommandExecutor):
                 return last_result
             if attempt < max_retries:
                 time.sleep(1.0 * (2**attempt))
+        assert last_result is not None  # loop ran at least once (max_retries >= 0)
         return last_result
 
     @classmethod

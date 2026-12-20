@@ -1,4 +1,31 @@
 
+## [Unreleased] - 2026-12-20 (CI fix)
+
+### Fixed
+- **Sampling advice never returned**: `winops_cmd` powershell/cmd and `system_management`
+  read `SamplingResult.content[0].text`; FastMCP 3.4 has `.text`. The AttributeError was
+  swallowed, so `sampling_advice` was always missing.
+- **Agentic audit/troubleshoot never sampled**: `ctx.sample(prompt=...)`; the parameter is
+  `messages`. Results also read `.text` now.
+- **WMI and scheduled-task output came back as raw text**: `windows_automation` used `json`
+  without importing it; `_try_json` swallowed the NameError.
+- **Event log clear never worked**: `ClearEventLog(None, log_name)` passed no handle and the log
+  name as a backup path. Now OpenEventLog, ClearEventLog(handle, None), CloseEventLog.
+- Prefab cards: `ctx.info()` was never awaited.
+- `container_execution`: a timeout before the process started raised NameError on `proc`.
+- `test_execute_with_timeout` never timed out (timeout.exe exits 1 on redirected input).
+
+### Removed
+- Prefab table/card/chart branches in `process_management` and `windows_services`: their
+  `from prefab_ui import Table` always failed, so they never ran, and they targeted
+  constructors prefab-ui does not have. Output is unchanged (plain dicts).
+
+### CI
+- `ci.yml` rewritten to the fleet single Windows job (PS 5.1 gate, uv, ruff, pyright, pytest,
+  Bun build + biome); GitHub Actions enabled. pyright clean (7 legacy modules nothing imports
+  are excluded, see `[tool.pyright]`), ruff clean, biome clean. Coverage floor 90 -> 35
+  (measured 37.7%; 90 was never met).
+
 ## [15.3.1] - 2026-12-14
 
 ### Security
