@@ -18,7 +18,9 @@ class TestFileOperationsBase(unittest.TestCase):
 
     def setUp(self):
         """Set up test environment."""
-        self.test_dir = tempfile.mkdtemp()
+        # resolve(): CI runners put TEMP under an 8.3 short name (RUNNER~1), and
+        # normalize_path returns the resolved long form.
+        self.test_dir = str(Path(tempfile.mkdtemp()).resolve())
 
         # Create test files
         self.test_file = os.path.join(self.test_dir, "test.txt")
