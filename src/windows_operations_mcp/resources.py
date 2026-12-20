@@ -44,7 +44,7 @@ def register_resources(mcp: FastMCP) -> None:
     @mcp.resource("resource://windows/expert-skill")
     def get_expert_skill_legacy() -> str:
         """[Legacy] SOTA Windows Expert skill instructions (use skill://windows-expert/SKILL.md instead)."""
-        skill_path = _REPO_ROOT / "skills" / "windows-expert" / "SKILL.md"
+        skill_path = Path(__file__).resolve().parent / "skills" / "windows-expert" / "SKILL.md"
         try:
             return skill_path.read_text(encoding="utf-8")
         except Exception as e:

@@ -17,7 +17,6 @@ def create_mcpb_package():
     mcpb_dir = project_root / "mcpb"
     dist_dir = project_root / "dist"
     src_dir = project_root / "src"
-    skills_dir = project_root / "skills"
 
     # Ensure dist directory exists
     dist_dir.mkdir(parents=True, exist_ok=True)
@@ -55,15 +54,9 @@ def create_mcpb_package():
             print("[ERROR] src/ directory not found")
             return False
 
-        # 3. Add skills if they exist
-        if skills_dir.exists():
-            for root, _, files in os.walk(skills_dir):
-                for file in files:
-                    file_path = Path(root) / file
-                    arcname = file_path.relative_to(project_root)
-                    zipf.write(str(file_path), str(arcname))
+        # Skills ship inside the package (src/windows_operations_mcp/skills), added above.
 
-        # 4. Add core docs
+        # 3. Add core docs
         for doc in ["README.md", "CHANGELOG.md", "LICENSE"]:
             doc_path = project_root / doc
             if doc_path.exists():

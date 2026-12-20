@@ -60,8 +60,8 @@ def _register_skills_provider() -> None:
     try:
         from fastmcp.server.providers.skills import SkillsDirectoryProvider
 
-        # skills/ is at repo root (two levels up from this file: src/windows_operations_mcp/)
-        skills_dir = Path(__file__).resolve().parent.parent.parent / "skills"
+        # skills/ ships inside the package, so installed copies (wheel, .mcpb) have it too.
+        skills_dir = Path(__file__).resolve().parent / "skills"
         if skills_dir.is_dir():
             mcp.add_provider(SkillsDirectoryProvider(roots=[skills_dir]))
             logger.info(f"Skills provider registered: {skills_dir}")

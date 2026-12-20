@@ -11,6 +11,14 @@
   model missing) are shown in the chat instead of a fake "Task acknowledged.".
 
 ### Fixed
+- **Installed copies had no skills.** The `windows-expert` skill lived in the repo-root
+  `skills/` folder, which the wheel does not contain, so `skill://` and `/api/skills` were empty
+  outside a checkout. It now ships in `src/windows_operations_mcp/skills/` and the MCP server,
+  the legacy `resource://windows/expert-skill` and `/api/skills` read it there. The two
+  diverging copies were merged into one, and every tool name in it corrected to the registered
+  `winops_*` tools (all cited names were from the old combined tools and did not exist).
+  `/api/skills` returns the frontmatter description and the skill body instead of the first
+  200 characters, and no longer invents a skill when none is found.
 - **Sampling advice never returned**: `winops_cmd` powershell/cmd and `system_management`
   read `SamplingResult.content[0].text`; FastMCP 3.4 has `.text`. The AttributeError was
   swallowed, so `sampling_advice` was always missing.

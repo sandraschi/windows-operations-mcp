@@ -98,6 +98,26 @@ async def _probe_llm_provider(key: str, url: str, container: str, field: str) ->
     return key, models
 
 
+def _read_skill(skill_dir: Path) -> dict[str, str]:
+    """Split a SKILL.md into its frontmatter name/description and its markdown body."""
+    text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    meta: dict[str, str] = {}
+    body = text
+    if text.startswith("---"):
+        header, sep, rest = text[3:].partition("\n---")
+        if sep:
+            body = rest.lstrip("\n")
+            for line in header.splitlines():
+                key, colon, value = line.partition(":")
+                if colon:
+                    meta[key.strip()] = value.strip()
+    return {
+        "name": meta.get("name", skill_dir.name),
+        "description": meta.get("description", ""),
+        "content": body,
+    }
+
+
 async def authenticate():
     """Simple standard authentication dependency placeholder."""
     return "sandra"
@@ -262,26 +282,11 @@ def setup_webapp(app: FastAPI, mcp_app: FastMCP):
 
     @app.get("/api/skills")
     async def list_skills():
-        """List available skills from the skills directory."""
-        skills_dir = Path(__file__).resolve().parent.parent.parent / "skills"
-        results = []
-        if skills_dir.is_dir():
-            for d in skills_dir.iterdir():
-                if d.is_dir() and (d / "SKILL.md").exists():
-                    results.append(
-                        {
-                            "name": d.name,
-                            "description": (d / "SKILL.md").read_text(encoding="utf-8")[:200],
-                        }
-                    )
-        if not results:
-            results = [
-                {
-                    "name": "windows-expert",
-                    "description": "Windows system administration, registry, services, accounts, event logs, networking, permissions, automation, and performance monitoring.",
-                },
-            ]
-        return results
+        """List the skills shipped in the package (name, description, content)."""
+        skills_dir = Path(__file__).resolve().parent / "skills"
+        if not skills_dir.is_dir():
+            return []
+        return [_read_skill(d) for d in sorted(skills_dir.iterdir()) if (d / "SKILL.md").is_file()]
 
     @app.get("/api/tools")
     async def list_tools(_user: str = Depends(authenticate)):

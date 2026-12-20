@@ -14,8 +14,7 @@
       "LICENSE",
       "manifest.json",
       "assets/**/*",
-      "mcpb/**/*",
-      "skills/**/*"
+      "mcpb/**/*"
     ],
     "exclude": [
       "tests/",
