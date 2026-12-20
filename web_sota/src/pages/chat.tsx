@@ -117,19 +117,46 @@ export default function Chat() {
 	}, []);
 
 	const mutation = useMutation({
-		mutationFn: (query: string) =>
-			fetch(API_BASE + "/api/chat", {
+		mutationFn: async ({
+			query,
+			history,
+		}: {
+			query: string;
+			history: Message[];
+		}) => {
+			const res = await fetch(`${API_BASE}/api/chat`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ query }),
-			}).then((res) => res.json()),
+				body: JSON.stringify({
+					query,
+					history: history.map(({ role, content }) => ({ role, content })),
+					persona: PERSONALITIES.find((p) => p.id === personality)?.prompt,
+				}),
+			});
+			const data = await res.json();
+			if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+			return data;
+		},
 		onSuccess: (data) => {
 			const botMsg: Message = {
 				id: Date.now().toString(),
 				role: "assistant",
-				content: data.response || "Task acknowledged.",
+				content:
+					data.status === "error"
+						? `Error: ${data.response}`
+						: data.response || "(empty answer)",
 			};
 			setMessages((prev) => [...prev, botMsg]);
+		},
+		onError: (err: Error) => {
+			setMessages((prev) => [
+				...prev,
+				{
+					id: Date.now().toString(),
+					role: "assistant",
+					content: `Error: ${err.message}`,
+				},
+			]);
 		},
 	});
 
@@ -142,11 +169,15 @@ export default function Chat() {
 				role: "user",
 				content: input.trim(),
 			};
+			// History excludes the canned greeting (id "1") and error lines.
+			const history = messages.filter(
+				(m) => m.id !== "1" && !m.content.startsWith("Error: "),
+			);
 			setMessages((prev) => [...prev, userMsg]);
 			setInput("");
-			mutation.mutate(userMsg.content);
+			mutation.mutate({ query: userMsg.content, history });
 		},
-		[input, mutation],
+		[input, mutation, messages],
 	);
 
 	useEffect(() => {

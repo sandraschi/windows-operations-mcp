@@ -1,6 +1,15 @@
 
 ## [Unreleased] - 2026-12-20 (CI fix)
 
+### Added
+- **Webapp chat answers through Ollama.** `/api/chat` used to echo the question back with a
+  canned "Routing to appropriate system tool..." line. It now sends the conversation (last 20
+  turns), the selected personality and the MCP tool names to Ollama `/api/chat`.
+  Model: `AI_MODEL`, else `llama3.1:8b` if installed, else the first local chat model
+  (embedding and `:cloud` models skipped). `AI_ENDPOINT` is now the Ollama base URL
+  (default `http://127.0.0.1:11434`), `AI_TIMEOUT` seconds (default 120). Errors (Ollama down,
+  model missing) are shown in the chat instead of a fake "Task acknowledged.".
+
 ### Fixed
 - **Sampling advice never returned**: `winops_cmd` powershell/cmd and `system_management`
   read `SamplingResult.content[0].text`; FastMCP 3.4 has `.text`. The AttributeError was

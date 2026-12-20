@@ -294,9 +294,14 @@ def setup_webapp(app: FastAPI, mcp_app: FastMCP):
         return {"workflows": workflows}
 
     @app.post("/api/chat")
-    async def chat(query: str = Body(..., embed=True), user: str = Depends(authenticate)):
+    async def chat(
+        query: str = Body(..., embed=True),
+        history: list[dict[str, str]] | None = Body(None, embed=True),
+        persona: str | None = Body(None, embed=True),
+        user: str = Depends(authenticate),
+    ):
         try:
-            response = await ai_router.process_command(query)
+            response = await ai_router.process_command(query, history, persona)
             return response
         except Exception as e:
             raise HTTPException(status_code=500, detail=str(e))
