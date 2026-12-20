@@ -59,7 +59,9 @@ winops_evtlog.export(log_name="Application", event_id=1000)  # keep evidence bef
 ### Registry change with undo
 ```python
 before = winops_reg.read(hive="HKLM", key_path=r"SOFTWARE\MyApp", value_name="Flag")
-winops_reg.export(key_path=r"SOFTWARE\MyApp", output_path="C:\\Backups\\myapp.reg", hive="HKLM")  # .reg path is the undo
+winops_reg.export(
+    key_path=r"SOFTWARE\MyApp", output_path="C:\\Backups\\myapp.reg", hive="HKLM"
+)  # .reg path is the undo
 winops_reg.write(key_path=r"SOFTWARE\MyApp", value_name="Flag", value_data=1, value_type="REG_DWORD", hive="HKLM")
 after = winops_reg.read(hive="HKLM", key_path=r"SOFTWARE\MyApp", value_name="Flag")
 ```
@@ -97,7 +99,9 @@ winops_json.validate(text=open("config.json").read())
 winops_json.patch(path="config.json", data={"retries": 5})
 winops_json.validate(text=open("config.json").read())
 # Rescue structured data from messy logs:
-found = winops_json.extract_from_text(text=winops_cmd.powershell(command="Get-WinEvent -MaxEvents 5 | ConvertTo-Json")["stdout"])
+found = winops_json.extract_from_text(
+    text=winops_cmd.powershell(command="Get-WinEvent -MaxEvents 5 | ConvertTo-Json")["stdout"]
+)
 ```
 
 ### Command execution (know the semantics)

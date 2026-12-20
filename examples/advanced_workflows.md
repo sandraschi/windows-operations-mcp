@@ -291,9 +291,10 @@ def log_operation(operation_name, result):
     log_entry = f"{timestamp} - {operation_name}: {'SUCCESS' if result['success'] else 'FAILED'}"
     if not result["success"]:
         log_entry += f" - {result.get('error', 'Unknown error')}"
-    
-    write_file_content("C:\\logs\\mcp_operations.log", log_entry + "\\n", 
-                      create_directories=True, backup_existing=False)
+
+    write_file_content(
+        "C:\\logs\\mcp_operations.log", log_entry + "\\n", create_directories=True, backup_existing=False
+    )
 ```
 
 ### Progress Tracking
@@ -301,17 +302,17 @@ def log_operation(operation_name, result):
 def multi_step_workflow(steps):
     total_steps = len(steps)
     completed_steps = 0
-    
+
     for i, (step_name, step_func, step_args) in enumerate(steps):
-        print(f"Step {i+1}/{total_steps}: {step_name}")
+        print(f"Step {i + 1}/{total_steps}: {step_name}")
         result = step_func(*step_args)
-        
+
         if result["success"]:
             completed_steps += 1
             print(f"✓ Completed: {step_name}")
         else:
             print(f"✗ Failed: {step_name} - {result.get('error', 'Unknown error')}")
             break
-    
+
     print(f"Workflow completed: {completed_steps}/{total_steps} steps successful")
 ```

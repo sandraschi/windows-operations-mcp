@@ -94,11 +94,7 @@ client = MCPClient("http://localhost:8080")
 processes = client.tools.list_processes()
 
 # Example: Execute a command
-result = client.tools.execute_command(
-    command="Get-Process",
-    shell="powershell",
-    timeout=30
-)
+result = client.tools.execute_command(command="Get-Process", shell="powershell", timeout=30)
 
 print(result.output)
 result = client.run_tool("run_powershell", {"command": "Get-Process | Select-Object -First 5"})
